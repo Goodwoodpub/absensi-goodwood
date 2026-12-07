@@ -313,6 +313,11 @@ button.cal-cell:hover{background:var(--sunken)}
 .cal-cell[data-s=cuti]{background:var(--s-cuti-bg);color:var(--s-cuti)}
 .cal-cell[data-s=alpa]{background:var(--s-alpa-bg);color:var(--s-alpa)}
 .cal-cell[data-s=belum]{background:var(--sunken);color:var(--ink)}
+.cal-cell[data-hol]{color:var(--s-alpa)}
+.cal-cell[data-hol]>span{opacity:1;font-weight:700}
+.cal-cell .hol{display:block;height:14px;font:600 10px/14px var(--f-body);letter-spacing:.01em;color:var(--s-alpa)}
+.cal-hol{margin:12px 2px 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+.cal-hol b{color:var(--s-alpa);font-weight:700;font-variant-numeric:tabular-nums}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;color:var(--muted)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 
@@ -1051,11 +1056,16 @@ function calGrid(ym,cell){
   for(var d=1;d<=n;d++)h+=cell(ym+'-'+pad(d),d-1);
   return h+'</div>';
 }
+function holList(ev){
+  var l=ev.days.filter(function(d){return d.libur;});
+  if(!l.length)return '';
+  return '<ul class="cal-hol">'+l.map(function(d){return '<li><b>'+(+d.dd)+' '+esc(fmtMonth(ev.ym).split(' ')[0].slice(0,3))+'</b> · '+esc(d.libur)+'</li>';}).join('')+'</ul>';
+}
 function attCal(ev){
   return '<div class="cal"><div class="cal-head"><b>'+esc(fmtMonth(ev.ym))+'</b><span class="muted small">Kehadiran per tanggal</span></div>'+calGrid(ev.ym,function(date,i){
     var d=ev.days[i],show=['libur','nanti','na'].indexOf(d.code)<0;
-    return '<div class="cal-cell"'+(show?' data-s="'+d.code+'"':'')+(date===S.today?' data-today':'')+(d.work?'':' data-off')+' title="'+esc(fmtShort(date))+(CODE[d.code][1]?', '+esc(CODE[d.code][1]):'')+'"><span>'+(+d.dd)+'</span>'+(show?chip(d.code):'<i class="nil"></i>')+'</div>';
-  })+'</div>';
+    return '<div class="cal-cell"'+(show?' data-s="'+d.code+'"':'')+(d.libur?' data-hol':'')+(date===S.today?' data-today':'')+(d.work?'':' data-off')+' title="'+esc(fmtShort(date))+(d.libur?', '+esc(d.libur):'')+(CODE[d.code][1]&&d.code!=='libur'?', '+esc(CODE[d.code][1]):'')+'"><span>'+(+d.dd)+'</span>'+(show?chip(d.code):d.libur?'<i class="hol">Libur</i>':'<i class="nil"></i>')+'</div>';
+  })+holList(ev)+'</div>';
 }
 function monthBlock(ev){return '<div class="month">'+tally(ev)+attCal(ev)+'</div>';}
 function slip(ev,pay,forSelf){
